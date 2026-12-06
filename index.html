@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шифры: теория и тренажёры</title>
+<style>
+:root{--bg:#eef1f5;--ink:#14213d;--card:#fff;--line:#cfd7e3;--accent:#1b6ca8;--ok:#1f7a5a;--bad:#b3402f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+header{background:var(--ink);color:#fff;padding:28px 20px 0}
+header h1{margin:0 auto;max-width:860px;font-size:2rem;font-weight:700}
+header p{margin:6px auto 18px;max-width:860px;color:#b9c6dd}
+nav{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px}
+nav button{font:inherit;font-size:.95rem;border:0;background:transparent;color:#b9c6dd;padding:10px 14px;cursor:pointer;border-radius:6px 6px 0 0}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:700}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+section{display:none}
+section.on{display:block}
+h2{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:16px}
+label{display:block;font-weight:700;margin:12px 0 4px;font-family:system-ui,sans-serif;font-size:.9rem}
+input,textarea,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:80px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button.btn{font:inherit;font-family:system-ui,sans-serif;font-size:.95rem;border:0;background:var(--accent);color:#fff;padding:9px 16px;border-radius:6px;cursor:pointer}
+button.btn.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.out{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;background:#f4f7fb;border:1px dashed var(--accent);border-radius:6px;padding:12px;margin-top:12px;min-height:3em;word-break:break-word;white-space:pre-wrap}
+.msg{font-family:system-ui,sans-serif;margin-top:10px;font-weight:700}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.meter{height:12px;background:#e3e8f0;border-radius:6px;overflow:hidden;margin-top:10px}
+.meter div{height:100%;width:0;background:var(--bad);transition:width .2s,background .2s}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%}
+small{color:#4b5a73;font-family:system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Шифры: от Цезаря до современных паролей</h1>
+  <p>Прочитай, попробуй сам и проверь себя.</p>
+  <nav id="nav">
+    <button data-t="theory" class="on">Теория</button>
+    <button data-t="caesar">Цезарь</button>
+    <button data-t="vig">Виженер</button>
+    <button data-t="game">Игра</button>
+    <button data-t="pass">Пароли</button>
+  </nav>
+</header>
+<main>
+
+<section id="theory" class="on">
+  <div class="card"><h2>Что такое шифрование</h2>
+    <p>Шифрование превращает понятный текст в набор символов, который без секрета (<b>ключа</b>) прочитать нельзя. Обратная операция называется <b>расшифровкой</b>. Науку о шифрах называют криптографией, а науку об их взломе — криптоанализом.</p></div>
+  <div class="card"><h2>Краткая история</h2>
+    <table>
+      <tr><th>Эпоха</th><th>Что произошло</th></tr>
+      <tr><td>V в. до н. э.</td><td>Спартанцы используют скиталу — полоску кожи, намотанную на палку определённой толщины.</td></tr>
+      <tr><td>I в. до н. э.</td><td>Юлий Цезарь сдвигает буквы алфавита на несколько позиций.</td></tr>
+      <tr><td>IX в.</td><td>Аль-Кинди описывает частотный анализ — способ взламывать простые шифры замены.</td></tr>
+      <tr><td>XVI в.</td><td>Появляется шифр Виженера, который долго считали нерушимым.</td></tr>
+      <tr><td>XX в.</td><td>Роторные машины (например, «Энигма») и первые компьютерные шифры.</td></tr>
+      <tr><td>Сегодня</td><td>Алгоритмы вроде AES и RSA защищают сайты, мессенджеры и банковские карты.</td></tr>
+    </table></div>
+  <div class="card"><h2>Основные виды шифров</h2>
+    <p><b>Шифры замены</b> меняют каждую букву на другую (Цезарь, Виженер). <b>Шифры перестановки</b> меняют порядок букв, не меняя сами буквы (скитала). <b>Симметричное шифрование</b> использует один ключ для шифрования и расшифровки (AES). <b>Асимметричное</b> использует пару ключей: открытый и закрытый (RSA).</p>
+    <p><b>Цезарь</b> сдвигает каждую букву на одно и то же число позиций. Вариантов сдвига мало, поэтому шифр взламывается перебором за секунды. <b>Виженер</b> использует ключевое слово: каждая буква ключа задаёт свой сдвиг. Это сложнее, но шифр всё равно взламывают, если ключ короткий.</p></div>
+</section>
+
+<section id="caesar">
+  <div class="card"><h2>Тренажёр: шифр Цезаря</h2>
+    <p>Работает с русскими и английскими буквами. Остальные символы остаются на месте.</p>
+    <label for="c-text">Сообщение</label><textarea id="c-text">Привет, мир!</textarea>
+    <label for="c-shift">Сдвиг (число от −33 до 33)</label><input id="c-shift" type="number" min="-33" max="33" value="3">
+    <div class="row"><button class="btn" id="c-enc">Зашифровать</button><button class="btn alt" id="c-dec">Расшифровать</button></div>
+    <div class="out" id="c-out" aria-live="polite"></div></div>
+</section>
+
+<section id="vig">
+  <div class="card"><h2>Тренажёр: шифр Виженера</h2>
+    <p>Каждая буква текста сдвигается на номер очередной буквы ключа (а = 0, б = 1, …). Знаки препинания и пробелы пропускаются, ключ на них не тратится.</p>
+    <label for="v-text">Сообщение</label><textarea id="v-text">Криптография</textarea>
+    <label for="v-key">Ключевое слово</label><input id="v-key" value="ключ">
+    <div class="row"><button class="btn" id="v-enc">Зашифровать</button><button class="btn alt" id="v-dec">Расшифровать</button></div>
+    <div class="out" id="v-out" aria-live="polite"></div></div>
+</section>
+
+<section id="game">
+  <div class="card"><h2>Игра «Расшифруй послание»</h2>
+    <label for="g-mode">Уровень</label>
+    <select id="g-mode">
+      <option value="1">1. Цезарь, сдвиг известен</option>
+      <option value="2">2. Цезарь, сдвиг неизвестен (подсказка: первое слово)</option>
+      <option value="3">3. Виженер, ключ известен</option>
+    </select>
+    <div class="out" id="g-cipher"></div>
+    <p id="g-hint"></p>
+    <label for="g-ans">Твой ответ</label><input id="g-ans" autocomplete="off">
+    <div class="row"><button class="btn" id="g-check">Проверить</button><button class="btn alt" id="g-show">Показать ответ</button><button class="btn alt" id="g-new">Новое послание</button></div>
+    <div class="msg" id="g-msg" aria-live="polite"></div>
+    <small id="g-score">Решено: 0</small></div>
+</section>
+
+<section id="pass">
+  <div class="card"><h2>Пароли</h2>
+    <p>Современная защита опирается не на секретный алгоритм, а на секретный ключ. Часто этот ключ — твой пароль.</p>
+    <ul>
+      <li>Чем длиннее, тем лучше: от 12 символов, а лучше фраза из 4–5 случайных слов.</li>
+      <li>Один сайт — один пароль. Если утёк один, остальные остаются в безопасности.</li>
+      <li>Не используй имя, дату рождения, «qwerty» и «123456».</li>
+      <li>Храни пароли в менеджере паролей и включай двухфакторную защиту.</li>
+    </ul></div>
+  <div class="card"><h3 style="margin-top:0">Учебная проверка</h3>
+    <p><small>Всё считается прямо в твоём браузере. Ничего не сохраняется и не отправляется. Всё равно не вводи сюда свои настоящие пароли: придумай похожий.</small></p>
+    <label for="p-in">Пример пароля</label>
+    <input id="p-in" type="password" autocomplete="off" spellcheck="false">
+    <div class="row"><button class="btn alt" id="p-show">Показать / скрыть</button></div>
+    <div class="meter"><div id="p-bar"></div></div>
+    <div class="msg" id="p-res" aria-live="polite"></div>
+    <small id="p-det"></small></div>
+</section>
+
+</main>
+<script>
+const RU="абвгдеёжзийклмнопрстуфхцчшщъыьэюя", EN="abcdefghijklmnopqrstuvwxyz";
+const $=id=>document.getElementById(id);
+function alpha(l){return RU.includes(l)?RU:EN.includes(l)?EN:null}
+function isL(c){return !!alpha(c.toLowerCase())}
+function shiftChar(c,k){
+  const l=c.toLowerCase(), A=alpha(l); if(!A) return c;
+  const n=A[(((A.indexOf(l)+k)%A.length)+A.length)%A.length];
+  return c===l?n:n.toUpperCase();
+}
+const caesar=(t,k)=>[...t].map(c=>shiftChar(c,k)).join("");
+function vigenere(t,key,dir){
+  const ks=[...key.toLowerCase()].filter(isL).map(c=>alpha(c).indexOf(c));
+  if(!ks.length) return t;
+  let j=0;
+  return [...t].map(c=>isL(c)?shiftChar(c,dir*ks[j++%ks.length]):c).join("");
+}
+
+/* Навигация */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.t).classList.add("on");
+});
+
+/* Цезарь */
+const cShift=()=>parseInt($("c-shift").value)||0;
+$("c-enc").onclick=()=>$("c-out").textContent=caesar($("c-text").value,cShift());
+$("c-dec").onclick=()=>$("c-out").textContent=caesar($("c-text").value,-cShift());
+
+/* Виженер */
+$("v-enc").onclick=()=>$("v-out").textContent=vigenere($("v-text").value,$("v-key").value,1);
+$("v-dec").onclick=()=>$("v-out").textContent=vigenere($("v-text").value,$("v-key").value,-1);
+
+/* Игра */
+const PHRASES=["знание сила","лучше один раз увидеть","криптография наука о тайнах","защити свои пароли","терпение и труд всё перетрут","hello cipher world","never share your password"];
+const KEYS=["ключ","шифр","код","мир"];
+let round=null, solved=0;
+const norm=s=>s.toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function newRound(){
+  const mode=$("g-mode").value, plain=pick(PHRASES);
+  let cipher,hint;
+  if(mode==="3"){const k=pick(KEYS);cipher=vigenere(plain,k,1);hint="Ключ: «"+k+"». Расшифруй шифром Виженера."}
+  else{const s=1+Math.floor(Math.random()*10);cipher=caesar(plain,s);
+    hint=mode==="1"?"Сдвиг: "+s+". Чтобы расшифровать, сдвинь буквы назад.":"Первое слово сообщения: «"+plain.split(" ")[0]+"». По нему найди сдвиг."}
+  round={plain,cipher}; $("g-cipher").textContent=cipher; $("g-hint").textContent=hint;
+  $("g-ans").value=""; $("g-msg").textContent="";
+}
+$("g-new").onclick=newRound; $("g-mode").onchange=newRound;
+$("g-check").onclick=()=>{
+  const ok=norm($("g-ans").value)===norm(round.plain);
+  $("g-msg").className="msg "+(ok?"ok":"bad");
+  $("g-msg").textContent=ok?"Верно!":"Пока не то. Проверь сдвиг или ключ и попробуй ещё раз.";
+  if(ok){solved++;$("g-score").textContent="Решено: "+solved}
+};
+$("g-show").onclick=()=>{$("g-msg").className="msg";$("g-msg").textContent="Ответ: "+round.plain};
+newRound();
+
+/* Пароли (всё локально, ничего не сохраняется) */
+const COMMON=["123456","12345678","123456789","password","qwerty","qwerty123","111111","пароль","йцукен","admin","letmein","12345"];
+$("p-show").onclick=()=>{const i=$("p-in");i.type=i.type==="password"?"text":"password"};
+function fmt(s){
+  if(s<1)return"мгновенно";
+  const u=[["секунд",60],["минут",60],["часов",24],["дней",365],["лет",1000],["тысяч лет",1e3],["млн лет",1e3],["млрд лет",1e3]];
+  let v=s,name="секунд";
+  for(const [n,d] of u){name=n; if(v<d)break; v/=d;}
+  return v>=1e6?"практически вечность":Math.round(v)+" "+name;
+}
+$("p-in").oninput=()=>{
+  const p=$("p-in").value, bar=$("p-bar");
+  if(!p){bar.style.width="0";$("p-res").textContent="";$("p-det").textContent="";return}
+  let pool=0;
+  if(/[a-z]/.test(p))pool+=26; if(/[A-Z]/.test(p))pool+=26;
+  if(/[а-яё]/.test(p))pool+=33; if(/[А-ЯЁ]/.test(p))pool+=33;
+  if(/\d/.test(p))pool+=10; if(/[^A-Za-zА-Яа-яЁё\d]/.test(p))pool+=33;
+  const bits=COMMON.includes(p.toLowerCase())?0:p.length*Math.log2(pool||1);
+  const secs=Math.pow(2,bits)/2/1e10;
+  const lv=bits<28?["Очень слабый",12,"#b3402f"]:bits<45?["Слабый",35,"#d9822b"]:bits<60?["Средний",60,"#c9a800"]:bits<80?["Хороший",82,"#4f9a3a"]:["Отличный",100,"#1f7a5a"];
+  bar.style.width=lv[1]+"%"; bar.style.background=lv[2];
+  $("p-res").textContent=lv[0]+(COMMON.includes(p.toLowerCase())?" — этот пароль есть в списках самых частых":"");
+  $("p-det").textContent="Длина: "+p.length+". Оценка стойкости: около "+Math.round(bits)+" бит. Перебор на быстром компьютере (10 млрд попыток в секунду): "+fmt(secs)+". Это грубая учебная оценка.";
+};
+</script>
+</body>
+</html>
